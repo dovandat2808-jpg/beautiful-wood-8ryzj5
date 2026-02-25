@@ -1,0 +1,118 @@
+{
+  "name": "javascript",
+  "version": "1.0.0",
+  "description": "The JavaScript template",
+  "scripts": {
+    "start": "parcel ./src/index.html",
+    "build": "parcel build ./src/index.html"
+  },
+  "devDependencies": {
+    "parcel": "^2.0.0",
+    "babel-eslint": "^10.1.0",
+    "eslint": "^7.2.0"
+  },
+  "keywords": ["css", "javascript"]
+}
+// Dữ liệu Game
+const state = {
+  balance: 1000000,
+  club: "Hà Nội FC",
+  youth: [
+      { id: 1, name: "Đỗ Văn Đạt", age: 15, ovr: 30, pot: 85, team: "U15" },
+      { id: 2, name: "Nguyễn Văn A", age: 10, ovr: 15, pot: 70, team: "U10" }
+  ],
+  squad: [
+      { name: "Tuấn Hải", pos: "ST", ovr: 72, x: 50, y: 15 },
+      { name: "Văn Quyết", pos: "AM", ovr: 74, x: 50, y: 35 },
+      { name: "Hùng Dũng", pos: "CM", ovr: 72, x: 40, y: 55 },
+      { name: "Văn Chuẩn", pos: "GK", ovr: 68, x: 50, y: 88 }
+  ]
+};
+
+const ui = {
+  openMenu(type) {
+      const overlay = document.getElementById("overlay");
+      const title = document.getElementById("menu-title");
+      const tabs = document.getElementById("tab-bar");
+      const content = document.getElementById("content-view");
+
+      overlay.classList.remove("hidden");
+      tabs.innerHTML = "";
+      content.innerHTML = "";
+
+      if (type === "team") {
+          title.innerText = "QUẢN LÝ ĐỘI BÓNG";
+          this.createTab(tabs, "Đội hình", () => this.renderSquad());
+          this.createTab(tabs, "Chiến thuật", () => this.renderTactics());
+          this.createTab(tabs, "Học viện", () => this.renderYouth());
+          this.renderSquad(); // Mặc định hiện đội hình
+      }
+  },
+
+  createTab(parent, label, action) {
+      const btn = document.createElement("button");
+      btn.className = "tab-btn";
+      btn.innerText = label;
+      btn.onclick = action;
+      parent.appendChild(btn);
+  },
+
+  closeMenu() {
+      document.getElementById("overlay").classList.add("hidden");
+  },
+
+  // Render Học viện & Tu nghiệp
+  renderYouth() {
+      const view = document.getElementById("content-view");
+      let html = `<h3>HỌC VIỆN TRẺ (U7 - U21)</h3><table border="1" width="100%">
+                  <tr><th>Tên</th><th>Lứa</th><th>OVR</th><th>Hành động</th></tr>`;
+      
+      state.youth.forEach(p => {
+          html += `<tr>
+              <td>${p.name}</td><td>${p.team}</td><td>${p.ovr}</td>
+              <td><button onclick="ui.proposeLoan(${p.id})">Đề xuất tu nghiệp</button></td>
+          </tr>`;
+      });
+      view.innerHTML = html + `</table>`;
+  },
+
+  proposeLoan(id) {
+      const p = state.youth.find(x => x.id === id);
+      const targets = ["Dortmund", "Ajax", "Benfica"];
+      const dest = targets[Math.floor(Math.random() * targets.length)];
+      
+      alert(`Đang gửi hồ sơ ${p.name} đến ${dest}...`);
+      setTimeout(() => {
+          if (p.pot > 80 && Math.random() > 0.4) {
+              alert(`CHẤP NHẬN! ${dest} đã đồng ý nhận ${p.name} đào tạo 2 năm.`);
+              p.team = "Tu nghiệp (" + dest + ")";
+              this.renderYouth();
+          } else {
+              alert(`TỪ CHỐI! ${dest} cho rằng tiềm năng của cầu thủ chưa phù hợp.`);
+          }
+      }, 1000);
+  },
+
+  renderTactics() {
+      const view = document.getElementById("content-view");
+      let html = `<div class="pitch">`;
+      state.squad.forEach(p => {
+          html += `<div style="position:absolute; left:${p.x}%; top:${p.y}%; transform:translate(-50%,-50%); text-align:center;">
+              <div style="width:30px; height:30px; background:#fff; border-radius:50%; color:#000; line-height:30px; font-weight:bold;">${p.ovr}</div>
+              <div style="font-size:8px; background:rgba(0,0,0,0.7);">${p.name}</div>
+          </div>`;
+      });
+      view.innerHTML = html + `</div>`;
+  }
+};
+
+const gameLogic = {
+  continueDay() {
+      alert("Đang mô phỏng ngày tiếp theo...");
+      // Logic tăng ngày, thông báo trận đấu...
+  }
+};
+
+// Gán ui vào window để các nút HTML gọi được
+window.ui = ui;
+window.gameLogic = gameLogic;
